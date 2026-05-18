@@ -1,0 +1,77 @@
+C51 COMPILER V9.54   DS18B20                                                               05/17/2026 17:13:36 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE DS18B20
+OBJECT MODULE PLACED IN .\Objects\DS18B20.obj
+COMPILER INVOKED BY: D:\keil5\C51\BIN\C51.EXE DS18B20.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\DS1
+                    -8B20.lst) TABS(2) OBJECT(.\Objects\DS18B20.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include "OneWire.h"
+   3          #include "LCD1602.h"
+   4          
+   5          //DS18B20指令
+   6          #define DS18B20_SKIP_ROM      0xCC
+   7          #define DS18B20_CONVERT_T     0x44
+   8          #define DS18B20_READ_SCRATCHPAD   0xBE
+   9          
+  10          float T;
+  11          
+  12          void DS18B20_ConvertT(void)
+  13          {
+  14   1        OneWire_Init();
+  15   1        OneWire_SendByte(DS18B20_SKIP_ROM);
+  16   1        OneWire_SendByte(DS18B20_CONVERT_T);
+  17   1      }
+  18          
+  19          float DS18B20_ReadT(void)
+  20          {
+  21   1        unsigned TMSB,TLSB;
+  22   1        int Temp;
+  23   1        float T;
+  24   1        OneWire_Init();
+  25   1        OneWire_SendByte(DS18B20_SKIP_ROM);
+  26   1        OneWire_SendByte(DS18B20_READ_SCRATCHPAD);
+  27   1        TLSB=OneWire_ReceiveByte();
+  28   1        TMSB=OneWire_ReceiveByte();
+  29   1        Temp=(TMSB<<8)|TLSB;
+  30   1        T=Temp/16.0;
+  31   1        return T;
+  32   1      }
+  33          
+  34          void DS18B20_ShowT()
+  35          {
+  36   1          DS18B20_ConvertT(); //转换温度
+  37   1          T=DS18B20_ReadT();  //读取温度
+  38   1          if(T<0)       //如果温度小于0
+  39   1          {
+  40   2            LCD_ShowChar(2,1,'-');  //显示负号
+  41   2            T=-T;     //将温度变为正数
+  42   2          }
+  43   1          else        //如果温度大于等于0
+  44   1          {
+  45   2            LCD_ShowChar(2,1,'+');  //显示正号
+  46   2          }
+  47   1          LCD_ShowNum(2,2,T,3);   //显示温度整数部分
+  48   1          LCD_ShowChar(2,5,'.');    //显示小数点
+  49   1          LCD_ShowNum(2,6,(unsigned long)(T*10000)%10000,4);//显示温度小数部分
+  50   1      }
+  51          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+C51 COMPILER V9.54   DS18B20                                                               05/17/2026 17:13:36 PAGE 2   
+
+   CODE SIZE        =    209    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      4       2
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

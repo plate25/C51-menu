@@ -1,0 +1,76 @@
+C51 COMPILER V9.54   XPT2046                                                               05/17/2026 17:13:38 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE XPT2046
+OBJECT MODULE PLACED IN .\Objects\XPT2046.obj
+COMPILER INVOKED BY: D:\keil5\C51\BIN\C51.EXE XPT2046.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\XPT
+                    -2046.lst) TABS(2) OBJECT(.\Objects\XPT2046.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include <INTRINS.H>
+   3          #include "Delay.h"
+   4          #include "LCD1602.h"
+   5          #include "XPT2046.h"
+   6          
+   7          unsigned int ADValue;
+   8          //定义引脚
+   9          sbit XPT2046_CS=P3^5;
+  10          sbit XPT2046_DIN=P3^4;
+  11          sbit XPT2046_DCLK=P3^6;
+  12          sbit XPT2046_DOUT=P3^7;
+  13          
+  14          
+  15          //读取ADC值函数
+  16          
+  17          unsigned int XPT2046_ReadAD(unsigned char command)
+  18          {
+  19   1        unsigned char i;
+  20   1        unsigned int Data=0;
+  21   1        XPT2046_CS=0;
+  22   1        XPT2046_DCLK=0;
+  23   1        for(i=0;i<8;i++)
+  24   1        {
+  25   2          XPT2046_DIN=command&(0x80>>i);
+  26   2          XPT2046_DCLK=1;
+  27   2          XPT2046_DCLK=0;
+  28   2        }
+  29   1          for(i=0;i<16;i++)
+  30   1        {
+  31   2        XPT2046_DCLK=1;
+  32   2        XPT2046_DCLK=0;
+  33   2        if(XPT2046_DOUT){Data|=(0x8000>>i);}
+  34   2        } 
+  35   1        XPT2046_CS=1;
+  36   1        
+  37   1        return Data>>8;
+  38   1      }
+  39          
+  40          
+  41          void ShowValue()
+  42          {
+  43   1          ADValue=XPT2046_ReadAD(XPT2046_XP);
+  44   1          LCD_ShowNum(2,1,ADValue,3);
+  45   1          ADValue=XPT2046_ReadAD(XPT2046_YP);
+  46   1          LCD_ShowNum(2,6,ADValue,3);
+  47   1          ADValue=XPT2046_ReadAD(XPT2046_VBAT);
+  48   1          LCD_ShowNum(2,11,ADValue,3);
+  49   1          Delay(100);
+  50   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    165    ----
+C51 COMPILER V9.54   XPT2046                                                               05/17/2026 17:13:38 PAGE 2   
+
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      2       2
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
